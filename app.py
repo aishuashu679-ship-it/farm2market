@@ -11,13 +11,35 @@ from decimal import Decimal, InvalidOperation
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "please-set-a-secret-key")
 
-# Set DB_PASSWORD in your environment before running this app.
+
+import os
+from pathlib import Path
+import mysql.connector
+from dotenv import load_dotenv
+
+# Load environment variables from .env
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+
+# TiDB Cloud database configuration
 DB_CONFIG = {
-    "host": os.getenv("DB_HOST", "localhost"),
-    "user": os.getenv("DB_USER", "root"),
-    "password": os.getenv("DB_PASSWORD", "Akshaya@123"),
+    "host": os.getenv("DB_HOST"),
+    "port": int(os.getenv("DB_PORT", "4000")),
+    "user": os.getenv("DB_USER"),
+    "password": os.getenv("DB_PASSWORD"),
     "database": os.getenv("DB_NAME", "farmer_market"),
+    "ssl_ca": str(BASE_DIR / "isrgrootx1.pem"),
+    "ssl_verify_cert": True,
+    "ssl_verify_identity": True,
 }
+
+def get_db_connection():
+    try:
+        connection = mysql.connector.connect(**DB_CONFIG)
+        return connection
+    except mysql.connector.Error as error:
+        print("Database connection error:", error)
+        return None
 
 
 def get_db():
